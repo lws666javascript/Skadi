@@ -1,0 +1,19 @@
+{
+  "name": "skadi",
+  "version": "1.0.0",
+  "description": "Skadi Spine animation player",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lws666javascript/Skadi.git"
+  },
+  "keywords": [],
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/lws666javascript/Skadi/issues"
+  },
+  "homepage": "https://github.com/lws666javascript/Skadi#readme"
+}
