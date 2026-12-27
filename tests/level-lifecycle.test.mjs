@@ -62,7 +62,7 @@ test("注册表只接受继承 Level 的关卡，并暴露测试关卡元数据"
   assert.equal(hasLevel("level-0"), true);
   assert.equal(getLevelClass("level-0"), Level0);
   assert.equal(getLevelMetadata("level-0").title, "测试关卡");
-  assert.equal(getLevelMetadata("level-0").empty, true);
+  assert.equal(getLevelMetadata("level-0").empty, false);
   assert.throws(() => createLevel("missing-level"), /未注册/);
 
   const builtInFirst = listLevels().findIndex((level) => level.id === "level-0");

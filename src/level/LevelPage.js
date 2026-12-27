@@ -116,6 +116,7 @@ export class LevelPage {
     if (this.status === "ready" && this.level) {
       this.level.render(ctx, frame);
       if (this.metadata?.empty) this.#drawEmptyLevel(ctx, frame);
+      else this.#drawStageBadge(ctx);
     } else if (this.status === "error") {
       this.#drawError(ctx);
     } else {
@@ -405,6 +406,47 @@ export class LevelPage {
       ctx.font = `400 11.5px ${FONTS.mono}`;
       ctx.fillText("// 空关卡已进入 · 当前没有可交互内容", centerX, y + h * 0.9);
     }
+    ctx.restore();
+  }
+
+  #drawStageBadge(ctx) {
+    const m = this.layout;
+    if (!m || !this.metadata) return;
+    const { backButton, compact, side } = m;
+    const badgeW = compact ? 154 : 186;
+    const badgeH = backButton.h;
+    const x = this.width - side - badgeW;
+    const y = backButton.y;
+    if (x < backButton.x + backButton.w + 12) return;
+
+    ctx.save();
+    chamferRectPath(ctx, x, y, badgeW, badgeH, 8);
+    ctx.fillStyle = "rgba(6, 22, 34, 0.84)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(154, 218, 236, 0.38)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = COLORS.crimson;
+    ctx.fillRect(x + badgeW - 3.5, y + 10, 2.5, Math.max(12, badgeH - 20));
+
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.font = `600 ${compact ? 8.5 : 9.5}px ${FONTS.mono}`;
+    ctx.fillStyle = "rgba(130, 216, 232, 0.86)";
+    ctx.fillText(
+      (this.metadata.badge || "LEVEL").toUpperCase(),
+      x + badgeW - 14,
+      y + badgeH * 0.31,
+    );
+
+    ctx.font = `700 ${compact ? 12.5 : 14}px ${FONTS.ui}`;
+    ctx.fillStyle = "#f2fcff";
+    ctx.fillText(
+      truncateText(ctx, this.metadata.title || this.levelId, badgeW - 26),
+      x + badgeW - 14,
+      y + badgeH * 0.69,
+    );
     ctx.restore();
   }
 }
