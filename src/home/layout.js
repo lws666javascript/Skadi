@@ -63,72 +63,62 @@ export function createHomeLayout(width, height) {
     top: titleTop,
     bottom: titleTop + titleFont * 1.12,
     fontSize: titleFont,
-    spacing: titleFont * 0.06,
+    spacing: titleFont * 0.085,
     ornamentY: titleTop + titleFont * 1.12 + (short ? 5 : 10),
     ornamentLength: short ? 34 : clamp(titleFont * 0.74, 36, 64),
+    maxWidth: Math.max(240, w - side * 2),
+    compact,
+    short,
+    narrow,
   };
 
-  // 居中核心操作。窄屏竖排，其余情况在空间允许时横排。
-  const rowGap = short ? 10 : 12;
-  const columnGap = 12;
+  // 居中核心操作：只保留「开始游戏」主按钮；二级菜单从按钮上方展开。
   const menuBottom = narrow && !short ? 28 : short ? 16 : clamp(h * 0.044, 30, 48);
   const buttonHeight = short
     ? clamp(h * 0.115, 46, 54)
-    : clamp(h * 0.07, 52, 64);
-
-  const primaryWidth = short
-    ? clamp(w * 0.22, 190, 238)
-    : clamp(w * 0.2, 224, 284);
-  const secondaryWidth = short
-    ? clamp(w * 0.18, 160, 196)
-    : clamp(w * 0.16, 184, 222);
-
-  let direction = "row";
-  if (narrow && !short) direction = "column";
-  else if (narrow && primaryWidth + secondaryWidth + rowGap > w - side * 2) {
-    direction = "column";
-  }
-
-  let menuItems;
-  if (direction === "column") {
-    const columnWidth = Math.min(w - side * 2, 336);
-    const left = (w - columnWidth) / 2;
-    const secondary = {
-      x: left,
-      y: h - menuBottom - buttonHeight,
-      w: columnWidth,
-      h: buttonHeight,
-    };
-    const primary = {
-      x: left,
-      y: secondary.y - columnGap - buttonHeight,
-      w: columnWidth,
-      h: buttonHeight,
-    };
-    menuItems = [primary, secondary];
-  } else {
-    const usageWidth = primaryWidth + rowGap + secondaryWidth;
-    const left = (w - usageWidth) / 2;
-    const top = h - menuBottom - buttonHeight;
-    menuItems = [
-      { x: left, y: top, w: primaryWidth, h: buttonHeight },
-      { x: left + primaryWidth + rowGap, y: top, w: secondaryWidth, h: buttonHeight },
-    ];
-  }
-
-  const menu = {
-    direction,
-    items: menuItems,
-    top: Math.min(...menuItems.map((item) => item.y)),
-    bottom: Math.max(...menuItems.map((item) => item.y + item.h)),
+    : clamp(h * 0.072, 54, 68);
+  const buttonWidth = narrow
+    ? Math.min(w - side * 2, 336)
+    : clamp(w * 0.22, 268, 336);
+  const start = {
+    x: (w - buttonWidth) / 2,
+    y: h - menuBottom - buttonHeight,
+    w: buttonWidth,
+    h: buttonHeight,
   };
 
-  // 角色区域位于标题与主菜单之间。根据可用宽高做 contain 适配，保持原始比例。
+  const submenuGap = short ? 8 : 10;
+  const submenuRowHeight = short ? 44 : 48;
+  const submenuPadding = 6;
+  const submenuPanel = {
+    x: start.x,
+    y: start.y - submenuGap - (submenuRowHeight + submenuPadding * 2),
+    w: start.w,
+    h: submenuRowHeight + submenuPadding * 2,
+  };
+  const submenuItem = {
+    x: submenuPanel.x + submenuPadding,
+    y: submenuPanel.y + submenuPadding,
+    w: submenuPanel.w - submenuPadding * 2,
+    h: submenuRowHeight,
+  };
+  const menu = {
+    start,
+    submenu: { panel: submenuPanel, item: submenuItem },
+    top: start.y,
+    bottom: start.y + start.h,
+  };
+
+  // 角色区域位于标题与主菜单之间。除特别矮的横屏外，为展开的二级菜单预留空间，
+  // 这样菜单打开时不会盖在角色身上。可用宽高做 contain 适配，保持原始比例。
   const titleBandBottom = title.ornamentY + 7;
   const mascotTop = short
     ? titleBandBottom + 2
     : title.bottom + (narrow ? 24 : 26);
-  const mascotBottom = menu.top - (short ? 8 : narrow ? 18 : 24);
+  const reserveSubmenu = !short;
+  const mascotBottomLimit = reserveSubmenu ? submenuPanel.y : start.y;
+  const mascotBottomGap = reserveSubmenu ? (narrow ? 16 : 18) : short ? 8 : narrow ? 18 : 24;
+  const mascotBottom = mascotBottomLimit - mascotBottomGap;
   const availableHeight = Math.max(120, mascotBottom - mascotTop);
   const availableWidth = narrow ? w - 16 : short ? w * 0.5 : w * 0.56;
   const scale = Math.min(

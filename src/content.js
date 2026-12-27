@@ -5,6 +5,9 @@ export const HOME_COPY = Object.freeze({
   settings: "设置",
 });
 
+/** 主页背景：由 dsh-imagegen（Qwen Image 3.0 Pro）生成的夜海暴雨图，位于 public/ 下。 */
+export const HOME_BACKGROUND_FILE = "assets/home/ocean-rain.webp";
+
 /**
  * 主页吉祥物使用 Model/Skadi/263_skadi 这套默认模型。
  * 路径相对站点入口，构建时由 Vite 插件把 Model/ 原样复制到 dist/。

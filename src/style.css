@@ -3,6 +3,7 @@
   --page-bg: #020a10;
   --font-ui: "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC",
     "Segoe UI", sans-serif;
+  --font-mono: "Cascadia Mono", "JetBrains Mono", "Consolas", "SFMono-Regular", monospace;
 }
 
 *,
@@ -43,7 +44,7 @@ body {
   overflow: hidden;
 }
 
-.home-page {
+.game-stage {
   position: relative;
   width: 100%;
   height: 100%;
@@ -52,7 +53,7 @@ body {
   isolation: isolate;
 }
 
-.home-canvas {
+.game-canvas {
   display: block;
   width: 100%;
   height: 100%;
@@ -68,7 +69,7 @@ body {
  * 所有可见 UI 都在 Canvas 中绘制。这一层只负责语义、键盘焦点和读屏，
  * 不使用 display:none / visibility:hidden，避免按钮失去可访问性。
  */
-.home-a11y {
+.scene-a11y {
   position: absolute;
   top: 0;
   left: 0;
@@ -83,16 +84,16 @@ body {
   clip-path: inset(50%);
 }
 
-.home-a11y h1 {
+.scene-a11y h1 {
   margin: 0;
   font-size: 1em;
 }
 
-.home-a11y nav {
+.scene-a11y nav {
   display: block;
 }
 
-.home-a11y button {
+.scene-a11y button {
   font: inherit;
 }
 
