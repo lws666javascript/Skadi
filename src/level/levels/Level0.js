@@ -1,3 +1,4 @@
+import { loadImage } from "../../player/spineActor.js";
 import { Level } from "../Level.js";
 import { CameraComponent } from "../components/CameraComponent.js";
 import { HudComponent } from "../components/HudComponent.js";
@@ -7,19 +8,13 @@ import { AudioInterface } from "../interfaces/AudioInterface.js";
 import { InputInterface } from "../interfaces/InputInterface.js";
 import { RenderInterface } from "../interfaces/RenderInterface.js";
 import { StorageInterface } from "../interfaces/StorageInterface.js";
-import { loadImage, loadSpineActor } from "../spineActor.js";
 
 const LEVEL_0_BACKGROUND_FILE = "assets/level/level-0-bg.jpg";
-const SKADI_FRONT_ASSET = Object.freeze({
-  directory: "Model/Skadi/263_skadi_front/",
-  atlas: "char_263_skadi.atlas",
-  skeleton: "char_263_skadi.skel",
-});
 
 /**
  * 0 号关卡 / 测试关卡。
- * - 背景：public/assets/level/level-0-bg.jpg（1280×720 战术地图）；
- * - 角色：Model/Skadi/263_skadi_front（约 1.5 个场景格子高，暂未接入移动/战斗逻辑）。
+ * - 只负责声明自身地图资源与玩家出生点配置；
+ * - 角色模型（263_skadi_front）由全局 Player 单例通过 PlayerComponent 复用加载。
  */
 export class Level0 extends Level {
   static id = "level-0";
@@ -50,25 +45,21 @@ export class Level0 extends Level {
     this.registerInterface("storage", new StorageInterface(this));
   }
 
-  async preload(_loader, { signal } = {}) {
-    // 纯 Node 单元测试环境下无 DOM / Image，直接返回空资源以验证生命周期。
+  async preload(loader, { signal } = {}) {
+    const playerComponent = this.getComponent("player");
+
+    // 纯 Node 单元测试环境下无 DOM / Image，只驱动 Player 单例加载流程。
     if (typeof document === "undefined" || typeof Image === "undefined") {
+      await playerComponent?.loadResources(loader, { signal });
       return Object.create(null);
     }
 
     const backgroundUrl = new URL(LEVEL_0_BACKGROUND_FILE, document.baseURI).href;
-    const playerBaseUrl = new URL(SKADI_FRONT_ASSET.directory, document.baseURI).href;
-
-    const [backgroundImage, playerActor] = await Promise.all([
+    const [backgroundImage] = await Promise.all([
       loadImage(backgroundUrl, signal),
-      loadSpineActor({
-        baseUrl: playerBaseUrl,
-        atlasFile: SKADI_FRONT_ASSET.atlas,
-        skeletonFile: SKADI_FRONT_ASSET.skeleton,
-        signal,
-      }),
+      playerComponent?.loadResources(loader, { signal }),
     ]);
 
-    return { backgroundImage, playerActor };
+    return { backgroundImage };
   }
 }

@@ -1,58 +1,65 @@
+import { getSharedPlayer, loadPlayer } from "../../player/playerLoader.js";
 import { LevelComponent } from "./LevelComponent.js";
 
 /**
- * 玩家组件：将加载好的角色模型（如 263_skadi_front）渲染到地图指定格子上，
- * 视觉高度保持为 tileScale 个场景格子（默认 1.5 格）。当前阶段暂不接入移动与战斗逻辑。
+ * 玩家组件（薄适配层）：
+ * - 通过全局 loadPlayer() 复用唯一的 Player 实例（整个应用只加载一次）；
+ * - 不将全局 Player 放进 level.resources，防止关卡 destroy() 时误销毁共享资源；
+ * - 进入关卡时 attach() 并应用出生点参数，退出/销毁关卡时仅 detach() 复位临时状态。
  */
 export class PlayerComponent extends LevelComponent {
   constructor(level, options = {}) {
     super(level, options);
-    this.mapX = options.mapX ?? 0.405;
-    this.mapY = options.mapY ?? 0.485;
-    this.tileScale = options.tileScale ?? 1.5;
-    this.facing = options.facing ?? 1;
+    this.spawnConfig = {
+      mapX: options.mapX,
+      mapY: options.mapY,
+      tileScale: options.tileScale,
+      facing: options.facing,
+    };
+    this.player = null;
   }
 
-  get actor() {
-    return this.level?.resources?.playerActor ?? null;
+  get activePlayer() {
+    return this.player ?? getSharedPlayer();
+  }
+
+  async loadResources(_loader, { signal } = {}) {
+    const player = await loadPlayer({ signal });
+    if (!this.destroyed) {
+      this.player = player;
+    }
+    return player;
+  }
+
+  enter(_context) {
+    const player = this.activePlayer;
+    if (player) {
+      this.player = player;
+      player.attach(this.level, this.spawnConfig);
+    }
+  }
+
+  exit() {
+    this.player?.detach?.(this.level);
   }
 
   update(deltaSeconds, frame) {
-    this.actor?.update?.(deltaSeconds, Boolean(frame?.reducedMotion));
+    const player = this.player;
+    if (player && player.level === this.level) {
+      player.update(deltaSeconds, frame);
+    }
   }
 
   render(ctx, frame) {
-    const actor = this.actor;
-    if (!ctx || !frame || !actor || !Number.isFinite(frame.width) || !Number.isFinite(frame.height)) {
-      return;
+    const player = this.player;
+    if (player && player.level === this.level) {
+      player.render(ctx, frame);
     }
+  }
 
-    const map = this.level?.getComponent?.("map");
-    const pos = map?.mapToScreen
-      ? map.mapToScreen(this.mapX, this.mapY, frame.width, frame.height)
-      : {
-          x: frame.width * this.mapX,
-          y: frame.height * this.mapY,
-          tileSize: frame.height * 0.142,
-        };
-
-    const targetHeight = pos.tileSize * this.tileScale;
-
-    // 脚底接地阴影，增强角色与地图地块的融合度。
-    ctx.save();
-    ctx.translate(pos.x, pos.y + 2);
-    ctx.scale(1, 0.34);
-    const shadowRadius = Math.max(18, pos.tileSize * 0.44);
-    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, shadowRadius);
-    shadow.addColorStop(0, "rgba(0, 8, 16, 0.56)");
-    shadow.addColorStop(0.6, "rgba(0, 8, 16, 0.24)");
-    shadow.addColorStop(1, "rgba(0, 8, 16, 0)");
-    ctx.fillStyle = shadow;
-    ctx.beginPath();
-    ctx.arc(0, 0, shadowRadius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    actor.draw(ctx, pos.x, pos.y, targetHeight, { facing: this.facing });
+  destroy() {
+    this.player?.detach?.(this.level);
+    this.player = null;
+    super.destroy();
   }
 }

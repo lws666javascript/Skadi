@@ -3,10 +3,10 @@ import { spine } from "../vendor/spine-3.8/spine-canvas.js";
 const PREFERRED_IDLE_ANIMATIONS = ["Idle", "idle", "Relax", "relax", "Stand", "Default"];
 
 /**
- * 关卡层独立的 Spine 3.8 Canvas 角色封装（不依赖主页代码）。
+ * 角色层独立的 Spine 3.8 Canvas 封装（与 home / level 业务解耦）。
  * - 测量默认待机动作的视觉包围框，并把脚底中点对齐到局部坐标 (0, 0)；
  * - 支持按目标像素高度动态缩放（例如 1.5 个场景格子高）；
- * - 渲染器在首次 draw(ctx) 时懒创建，便于在纯 Node 环境下测试关卡生命周期。
+ * - 渲染器在首次 draw(ctx) 时懒创建，便于在纯 Node 环境下测试关卡与 Player 生命周期。
  */
 export class SpineActor {
   constructor({ skeletonData, preferredAnimations = PREFERRED_IDLE_ANIMATIONS }) {
@@ -48,9 +48,6 @@ export class SpineActor {
     this.skeleton.updateWorldTransform();
   }
 
-  /**
-   * 在指定脚底世界坐标 (footX, footY) 绘制角色，总视觉高度约为 targetHeight。
-   */
   draw(ctx, footX, footY, targetHeight, { facing = 1 } = {}) {
     if (!this.renderer) {
       this.renderer = new spine.canvas.SkeletonRenderer(ctx);
