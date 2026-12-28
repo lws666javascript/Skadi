@@ -107,7 +107,14 @@ export class LevelPage {
   }
 
   update(deltaSeconds, frame) {
-    this.level?.update(deltaSeconds, frame);
+    const level = this.level;
+    if (!level) return;
+    try {
+      level.update(deltaSeconds, frame);
+    } finally {
+      // 清空只在当前帧有效的 wasPressed 标记；连续按键由 down 状态保留。
+      level.getInterface?.("input")?.endFrame?.();
+    }
   }
 
   render(ctx, frame) {
@@ -161,6 +168,19 @@ export class LevelPage {
   handleEscape() {
     this.onAction?.("level-back", "keyboard");
     return true;
+  }
+
+  handleKeyDown(event) {
+    if (this.status !== "ready") return false;
+    return this.level?.getInterface?.("input")?.handleKeyDown?.(event) ?? false;
+  }
+
+  handleKeyUp(event) {
+    return this.level?.getInterface?.("input")?.handleKeyUp?.(event) ?? false;
+  }
+
+  clearInput() {
+    this.level?.getInterface?.("input")?.reset?.();
   }
 
   destroy() {
