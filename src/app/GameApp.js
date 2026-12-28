@@ -59,6 +59,7 @@ export class GameApp {
     this.onVisibilityChange = this.onVisibilityChange.bind(this);
     this.onMotionChange = this.onMotionChange.bind(this);
     this.onKeyDown = this.onKeyDown.bind(this);
+    this.onKeyUp = this.onKeyUp.bind(this);
     this.onWheel = this.onWheel.bind(this);
   }
 
@@ -74,6 +75,7 @@ export class GameApp {
     window.addEventListener("blur", this.onWindowBlur);
     document.addEventListener("visibilitychange", this.onVisibilityChange);
     document.addEventListener("keydown", this.onKeyDown);
+    document.addEventListener("keyup", this.onKeyUp);
     this.motionQuery?.addEventListener?.("change", this.onMotionChange);
     this.#bindPointer();
 
@@ -125,6 +127,7 @@ export class GameApp {
     window.removeEventListener("blur", this.onWindowBlur);
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
     document.removeEventListener("keydown", this.onKeyDown);
+    document.removeEventListener("keyup", this.onKeyUp);
     this.motionQuery?.removeEventListener?.("change", this.onMotionChange);
     this.#unbindPointer();
   }
@@ -416,6 +419,7 @@ export class GameApp {
     this.pointerId = null;
     this.scene?.pointerCancel?.();
     this.scene?.pointerLeave?.();
+    this.scene?.clearInput?.();
     this.#syncCursor();
   }
 
@@ -425,6 +429,7 @@ export class GameApp {
 
   onVisibilityChange() {
     if (document.hidden) {
+      this.scene?.clearInput?.();
       this.#stopClock();
     } else {
       this.lastFrameTime = 0;
@@ -437,11 +442,18 @@ export class GameApp {
   }
 
   onKeyDown(event) {
-    if (event.key !== "Escape" || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (this.scene?.handleEscape?.()) {
-      event.preventDefault();
-      this.#syncCursor();
+    if (event.key === "Escape" && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      if (this.scene?.handleEscape?.()) {
+        event.preventDefault();
+        this.#syncCursor();
+      }
+      return;
     }
+    if (this.scene?.handleKeyDown?.(event)) event.preventDefault();
+  }
+
+  onKeyUp(event) {
+    this.scene?.handleKeyUp?.(event);
   }
 
   #syncCursor() {

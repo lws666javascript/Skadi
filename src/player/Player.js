@@ -1,12 +1,14 @@
 import { PlayerAnimationModule } from "./modules/PlayerAnimationModule.js";
+import { PlayerInputModule } from "./modules/PlayerInputModule.js";
+import { PlayerMovementModule } from "./modules/PlayerMovementModule.js";
 import { PlayerRenderModule } from "./modules/PlayerRenderModule.js";
 import { PlayerStateModule } from "./modules/PlayerStateModule.js";
 import { PlayerTransformModule } from "./modules/PlayerTransformModule.js";
 
 /**
  * 组合式 Player 核心类：
- * - 所有具体能力拆分为独立 PlayerModule（transform / state / animation / render），
- *   后续新增输入、移动、战斗、音频等功能只需 registerModule() 即可扩展；
+ * - 所有具体能力拆分为独立 PlayerModule（transform / state / input / movement / animation / render），
+ *   后续新增战斗、音频等功能只需 registerModule() 即可扩展；
  * - 区分关卡级绑定（attach / detach）与全局销毁（dispose）：
  *   切换关卡时只调用 detach() 复位临时状态与解除关卡引用，不会销毁已加载的模型资源。
  */
@@ -22,9 +24,11 @@ export class Player {
         this.registerModule(name, module);
       }
     } else {
-      // 默认组合 4 个基础模块；顺序保证逻辑更新先于动画、动画先于渲染。
+      // 默认组合 6 个基础模块；顺序保证输入先于移动，逻辑更新先于动画、动画先于渲染。
       this.registerModule("transform", new PlayerTransformModule(this));
       this.registerModule("state", new PlayerStateModule(this));
+      this.registerModule("input", new PlayerInputModule(this));
+      this.registerModule("movement", new PlayerMovementModule(this));
       this.registerModule("animation", new PlayerAnimationModule(this, { actor }));
       this.registerModule("render", new PlayerRenderModule(this, { actor }));
     }

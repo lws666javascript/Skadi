@@ -277,6 +277,14 @@ export class Level {
       console.error("[Skadi] 关卡 onDestroy() 执行失败：", error);
     }
 
+    for (const [name, gameInterface] of Object.entries(this.interfaces)) {
+      try {
+        gameInterface?.dispose?.();
+      } catch (error) {
+        console.error(`[Skadi] 关卡接口「${name}」清理失败：`, error);
+      }
+    }
+
     disposeResource(this.resources);
     this.resources = Object.create(null);
     this.components.clear();
